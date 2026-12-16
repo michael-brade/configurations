@@ -253,19 +253,20 @@
     - { key: 'merge.tool', value: 'vimdiff' }
     - { key: 'merge.conflictStyle', value: 'zdiff3' }
     - { key: 'pull.rebase', value: 'true' }
+    - { key: 'pull.ff', value: 'true' }
     - { key: 'rebase.autoStash', value: 'true' }
     - { key: 'rebase.missingCommitsCheck', value: 'warn' }
 
     # aliases
     - { key: 'alias.s', value: 'status' }
     - { key: 'alias.sa', value: 'status --ignored' }
-    - { key: 'alias.d', value: 'diff' }
-    - { key: 'alias.ds', value: 'diff --staged' }
+    - { key: 'alias.d', value: 'diff -p --compact-summary' }
+    - { key: 'alias.ds', value: 'diff -p --compact-summary --staged' }
     - { key: 'alias.p', value: 'pull --recurse-submodules' }
     - { key: 'alias.l', value: "log --graph -m --pretty='tformat:%h %C(auto) %ad %an %d %s' --date=short" }
     - { key: 'alias.la', value: "log --graph -m --pretty='tformat:%h %C(auto) %ad %an %d %s' --date=short --all" }
-    - { key: 'alias.ll', value: 'log --graph -m --stat --decorate --no-merges' }
-    - { key: 'alias.lla', value: 'log --graph -m --stat --decorate --no-merges --all' }
+    - { key: 'alias.ll', value: 'log --graph -m --compact-summary --decorate --no-merges' }
+    - { key: 'alias.lla', value: 'log --graph -m --compact-summary --decorate --no-merges --all' }
     - key: 'alias.ls-large-files'
       value: |-
         !f() {
