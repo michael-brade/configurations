@@ -46,8 +46,10 @@
     - name: Find manual packages that are required by others
       ansible.builtin.shell: |
         set -o pipefail
+        # only installed packages (ii, hi): dpkg-query also lists removed ones that still have config files
+        installed=$(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^.i/ {print $2}')
         comm -12 <(apt-mark showmanual | sort) \
-                 <(apt-cache depends --no-conflicts --no-suggests $(dpkg-query -f '${Package}\n' -W) | awk '/Depends:/ {print $2}' | sort -u)
+                 <(apt-cache depends --no-conflicts --no-suggests $installed | awk '/Depends:/ {print $2}' | sort -u)
       args:
         executable: /bin/bash
       register: base_config_packages_to_auto
