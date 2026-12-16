@@ -33,6 +33,7 @@ base_config_packages:
   - less
   - source-highlight
   - ca-certificates
+  - sudo
   - git
   - git-lfs
   - tig
