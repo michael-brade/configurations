@@ -7,7 +7,8 @@ base_config_locales:
   - de_DE.UTF-8
   - en_US.UTF-8
 
-base_config_user_login: ""
-base_config_user_pw: ""
-base_config_user_name: ""
-base_config_user_email: ""
+# These are mandatory and have no meaningful default, see meta/argument_specs.yml
+# base_config_user_login: "mbrade"
+# base_config_user_pw: "$y$..."  # password hash
+# base_config_user_name: "Michael Brade"
+# base_config_user_email: "brade@example.org"

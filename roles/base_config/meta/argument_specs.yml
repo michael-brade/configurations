@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Base configuration for every host
+    description: Sets up packages, etckeeper, locales, shell, editor, Git, and the main user.
+    options:
+      base_config_system_timezone:
+        type: str
+        default: "Europe/Berlin"
+        description: "The time zone of the system."
+
+      base_config_locales:
+        type: list
+        elements: str
+        default:
+          - de_DE.UTF-8
+          - en_US.UTF-8
+        description: "The locales to generate. The system default is always en_US.UTF-8."
+
+      base_config_user_login:
+        type: str
+        required: true
+        description: "The Unix login name for the account (e.g., 'jdoe')."
+
+      base_config_user_pw:
+        type: str
+        required: true
+        no_log: true
+        description: "The password hash for the user account."
+
+      base_config_user_name:
+        type: str
+        required: true
+        description: "The full name of the user (e.g., 'John Doe'), used for the Git configuration."
+
+      base_config_user_email:
+        type: str
+        required: true
+        description: "The email address of the user, used for the Git configuration."
