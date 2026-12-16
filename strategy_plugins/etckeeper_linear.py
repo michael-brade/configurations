@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ansible import context
 from ansible.plugins.strategy.linear import StrategyModule as LinearStrategy
 from ansible.playbook.task import Task
 from ansible.template import trust_as_template
@@ -29,6 +30,11 @@ class StrategyModule(LinearStrategy):
     def _process_pending_results(self, iterator, *args, **kwargs):
         results = super()._process_pending_results(iterator, *args, **kwargs)
 
+        # A dry run (--check) changes nothing, so there is nothing to commit. Tasks still report "changed" though,
+        # and a commit would pick up unrelated changes that are already in /etc.
+        if context.CLIARGS.get("check"):
+            return results
+
         for res in results:
             task, host, utr = res.task, res.host, res.utr
 
@@ -39,12 +45,13 @@ class StrategyModule(LinearStrategy):
                 continue
 
             if task.action in ("meta", "include_tasks", "import_tasks", "include_role", "include_vars"):
-                print("skip task due to action")
+                Display().vvv(f"etckeeper: no commit after {task.action}")
                 continue
             if not utr.changed or utr.skipped:
                 continue
             if task.delegate_to:
-                print("TODO skip task: delegated")
+                # TODO: support delegated tasks
+                Display().vvv(f"etckeeper: no commit after delegated task: {task.name}")
                 continue
 
             # this is to allow to disable this strategy's etckeeper commit
