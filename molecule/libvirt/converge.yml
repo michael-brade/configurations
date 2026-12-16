@@ -9,6 +9,12 @@
 
   gather_facts: true  # requires python in the container
 
+  vars:
+    base_config_user_login: "brade"
+    base_config_user_pw: "*"
+    base_config_user_name: "Michael Brade"
+    base_config_user_email: "brade@kde.org"
+
   tasks:
     - name: Apply base_config
       ansible.builtin.import_role:

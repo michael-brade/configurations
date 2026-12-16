@@ -1,5 +1,20 @@
 # SPDX-License-Identifier: MIT-0
 ---
+# argument_specs.yml cannot ensure non-empty strings, so do it here
+- name: Ensure that base_config_user_* variables are provided
+  ansible.builtin.assert:
+    that:
+      - lookup('vars', item) is string
+      - lookup('vars', item) | trim | length > 0
+    fail_msg: "{{ item }} must be a non-empty string"
+    quiet: true
+  loop:
+    - base_config_user_login  # The Unix login name for the account
+    - base_config_user_pw     # The password hash for the user account
+    - base_config_user_name   # The full name of the user
+    - base_config_user_email  # The email address associated with the user account
+
+
 - name: APT configuration
   ansible.builtin.copy:
     src: "{{ item.key }}"
@@ -356,17 +371,41 @@
 
 - name: User management
   block:
-    - name: Ensure that base_config_user is provided
-      ansible.builtin.assert:
-        that:
-          - base_config_user is defined
-          - base_config_user | length > 0
-        fail_msg: "The variable 'base_config_user' is empty! You must specify a username to create."
-        success_msg: "Username validation passed."
+    - name: Look up passwd database
+      ansible.builtin.getent:
+        database: passwd
 
-    - name: Add non-root user
+    - name: Work out who holds uid 1000 and whether the requested login already exists
+      ansible.builtin.set_fact:
+        base_config_uid_owner: >-
+          {{ ansible_facts.getent_passwd | dict2items
+             | selectattr('value.1', 'equalto', '1000')
+             | map(attribute='key') | first | default('') }}
+        base_config_login_exists: "{{ base_config_user_login in ansible_facts.getent_passwd }}"
+
+    - name: Rename the existing uid-1000 user (only if it has a different name and the target name is free)
+      ansible.builtin.command: >-
+        usermod --login {{ base_config_user_login }} --home /home/{{ base_config_user_login }} --move-home {{ base_config_uid_owner }}
+      when:
+        - base_config_uid_owner != ''
+        - base_config_uid_owner != base_config_user_login
+        - not base_config_login_exists
+      changed_when: true
+
+    - name: Rename the primary group, too, if it matches the old name
+      ansible.builtin.command: groupmod --new-name {{ base_config_user_login }} {{ base_config_uid_owner }}
+      when:
+        - base_config_uid_owner != ''
+        - base_config_uid_owner != base_config_user_login
+        - not base_config_login_exists
+      failed_when: false   # group may not exist or may have a different name
+      register: base_config_groupmod
+      changed_when: base_config_groupmod.rc == 0
+
+    - name: Ensure non-root user
       ansible.builtin.user:
-        name: "{{ base_config_user }}"
+        uid: "{{ omit if base_config_login_exists else 1000 }}"
+        name: "{{ base_config_user_login }}"
         password: "{{ base_config_user_pw }}"
         state: present
         shell: /bin/bash
