@@ -1,0 +1,45 @@
+---
+
+network_packages:
+  - isc-dhcp-client
+  - bind9-dnsutils
+  - bridge-utils
+  - ethtool
+  - iputils-ping
+
+  - netplan.io
+  - curl
+  - wget
+  - nmap
+  - ncat
+  - rsync
+  - ssh
+  - nethogs
+  - wget
+  - tcpdump
+  # - telegraf
+
+  - conntrack
+  - firewalld
+  - nftables
+  - arptables
+  - ipset
+
+  # ids
+  - fail2ban
+  - suricata
+  - nfct
+
+
+  # optional
+  - alpine
+
+  - 6tunnel
+  - ndisc6
+
+  - ntpsec
+  - ntpsec-ntpdate
+  - adjtimex      # either or NTP ?
+
+network_packages_purge:
+  - ifupdown

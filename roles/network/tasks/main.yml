@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Install required packages
+  ansible.builtin.apt:
+    install_recommends: false
+    name: "{{ network_packages }}"
+    state: present
+
+- name: Purge legacy packages
+  ansible.builtin.apt:
+    name: "{{ network_packages_purge }}"
+    state: absent
+    autoremove: true
+    autoclean: true
+    purge: true
+
+# TODO:
+#   - Use the nftables alternative
+#   - Netplan config (one or two interfaces)
+#   - DNS and resolv.conf (nameserver, search?)
+#   - Set up firewalld
+#   - Postfix config (disable IPv6, loopback-only)
+#   - Set up NTP
+#   - Add adjtime to /etc's git?
+#   - Make sure SSH always starts on (re)boot: /etc/systemd/system/ssh.service.d/override.conf
