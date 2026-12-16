@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Podman with crun and Netavark
+    description: Installs Podman and optionally configures it for rootless use.
+    options:
+      podman_rootful_only:
+        type: bool
+        default: false
+        description: "Skip the rootless setup and remove the packages that only rootless Podman needs."

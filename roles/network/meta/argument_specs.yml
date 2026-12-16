@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Network configuration
+    description: Installs network tools and removes ifupdown. The role has no arguments yet.
+    options: {}
