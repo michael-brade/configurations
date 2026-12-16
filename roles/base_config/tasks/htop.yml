@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Htop configuration
+  ansible.builtin.copy:
+    src: htop_config
+    dest: /etc/htoprc
+    mode: "0644"

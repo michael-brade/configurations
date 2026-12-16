@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ base_config_system_timezone }}"
+
+- name: Set locale
+  block:
+    - name: Generate locales
+      community.general.locale_gen:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ base_config_locales }}"
+
+    - name: Set system default locale
+      ansible.builtin.copy:
+        dest: /etc/locale.conf
+        content: "LANG=en_US.UTF-8\n"
+        mode: "0644"

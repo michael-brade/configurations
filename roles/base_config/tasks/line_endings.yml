@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+---
+# just for good measure...
+- name: Make sure no Windows line endings are in /etc
+  when: false
+  block:
+    - name: Scan /etc for files containing Windows line endings
+      ansible.builtin.shell: find /etc -type f -exec grep -lI $'\r' {} +
+      register: base_config_windows_files
+      failed_when: false
+      changed_when: false
+      tags: debugme
+
+    - name: Print the files that failed the line-ending check
+      ansible.builtin.debug:
+        msg: "The following files contain Windows line endings: {{ base_config_windows_files.stdout_lines }}"
+      when: base_config_windows_files.stdout_lines | length > 0
+      failed_when: true
+      tags: debugme

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+---
+- name: APT configuration
+  ansible.builtin.copy:
+    src: "{{ item.key }}"
+    dest: "/etc/apt/apt.conf.d/99{{ item.value }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - { key: 'apt_config', value: 'apt' }
+    - { key: 'aptitude_config', value: 'aptitude' }
+
+
+- name: Remove Docker APT language configuration
+  ansible.builtin.file:
+    path: /etc/apt/apt.conf.d/docker-no-languages
+    state: absent
+  when: ansible_facts['virtualization_type'] in ['docker', 'podman', 'containerd']
+
+# - name: In a container - disable locale excludes - TODO or enable en_US only
+#   ansible.builtin.lineinfile:
+#     path: /etc/dpkg/dpkg.cfg.d/excludes
+#     regexp: '^(path-exclude=/usr/share/locale/\*/LC_MESSAGES/\*\.mo)'
+#     line: '#\1'
+#     backrefs: true
+#   register: base_config_dpkg_excludes_changed
+
+- name: Mark automatically installed packages as such
+  block:
+    - name: Find manual packages that are required by others
+      ansible.builtin.shell: |
+        set -o pipefail
+        # only installed packages (ii, hi): dpkg-query also lists removed ones that still have config files
+        installed=$(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' | awk '$1 ~ /^.i/ {print $2}')
+        comm -12 <(apt-mark showmanual | sort) \
+                 <(apt-cache depends --no-conflicts --no-suggests $installed | awk '/Depends:/ {print $2}' | sort -u)
+      args:
+        executable: /bin/bash
+      register: base_config_packages_to_auto
+      changed_when: false
+      failed_when: base_config_packages_to_auto.stderr != ""
+
+    - name: Switch all found packages to auto
+      ansible.builtin.command: "apt-mark auto {{ base_config_packages_to_auto.stdout_lines | join(' ') }}"
+      when: base_config_packages_to_auto.stdout_lines | length > 0
+      register: base_config_apt_mark_result
+      # Idempotence: if at least one package was changed, this text is in stdout
+      changed_when: "'marked as auto installed' in base_config_apt_mark_result.stdout"
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_config_packages }}"
+    state: present
+
+- name: Purge unwanted packages
+  ansible.builtin.apt:
+    name: "{{ base_config_packages_purge }}"
+    state: absent
+    autoremove: true
+    autoclean: true
+    purge: true
