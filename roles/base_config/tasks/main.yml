@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: MIT
 ---
 # argument_specs.yml cannot ensure non-empty strings, so do it here
 - name: Ensure that base_config_user_* variables are provided

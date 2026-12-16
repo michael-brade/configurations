@@ -45,9 +45,6 @@
         "--device=/dev/net/tun"
     ],
 
-    // "containerUser": "root",
-    "remoteUser": "developer",  // needs to have the same UID as the host user
-
     "postCreateCommand": "ansible-galaxy collection install -r requirements.yml",
 
     "customizations": {
@@ -76,6 +73,9 @@
         "LIBVIRT_URI": "qemu+unix:///session?socket=/run/libvirt-session/libvirt-sock"
     },
 
+
+    "remoteUser": "developer",  // needs to have the same UID as the host user
+
     "mounts": [
         {
             "source": "/etc/localtime",
@@ -101,13 +101,6 @@
             "source": "${localEnv:XDG_RUNTIME_DIR}/libvirt/",
             "target": "/run/libvirt-session/",
             "type": "bind"
-        },
-
-        // mount host's local SSH keys to manage real remote infrastructure
-        {
-            "source": "${localEnv:HOME}/.ssh",
-            "target": "/home/developer/.ssh",
-            "type": "bind,readonly"
         }
     ]
 }

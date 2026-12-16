@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT-0
+# SPDX-License-Identifier: MIT
 ---
 # defaults file for base_config
 base_config_system_timezone: "Europe/Berlin"
