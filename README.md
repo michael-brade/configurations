@@ -19,6 +19,12 @@ or work with.
 
 The [dev container](.devcontainer/devcontainer.json) contains everything that is needed.
 
+## Detailed commits in /etc
+
+Plays with `strategy: etckeeper_linear` commit `/etc` with etckeeper after every task that changed something, using
+the task name as the commit message. The strategy is in [strategy_plugins](strategy_plugins/etckeeper_linear.py).
+With `--check`, nothing is committed.
+
 ## Development
 
 Run `ansible-lint` before committing; CI runs it on every push and pull request. The tests are described in
