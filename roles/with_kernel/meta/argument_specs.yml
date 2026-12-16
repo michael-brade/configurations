@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Configuration for machines that boot their own kernel
+    description: Sets up the console keyboard layout, Oh My Posh, and an error notification service.
+    options:
+      with_kernel_ohmyposh_themes_dir:
+        type: str
+        default: "/usr/local/share/oh-my-posh/themes"
+        description: "The directory the Oh My Posh themes are extracted to."
