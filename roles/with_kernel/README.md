@@ -18,9 +18,12 @@ Compiling a kernel and setting up ZFS are planned, but not implemented yet.
 
 ## Variables
 
-| Variable                          | Default                              | Description                     |
-| --------------------------------- | ------------------------------------ | ------------------------------- |
-| `with_kernel_ohmyposh_themes_dir` | `/usr/local/share/oh-my-posh/themes` | Directory for Oh My Posh themes |
+| Variable                          | Default                              | Description                                 |
+| --------------------------------- | ------------------------------------ | ------------------------------------------- |
+| `with_kernel_user`                | `base_config_user_login`             | Existing user who gets the Oh My Posh theme |
+| `with_kernel_ohmyposh_themes_dir` | `/usr/local/share/oh-my-posh/themes` | Directory for Oh My Posh themes             |
+
+`with_kernel_user` is mandatory if `base_config_user_login` is not set.
 
 ## Example
 
@@ -31,6 +34,8 @@ Compiling a kernel and setting up ZFS are planned, but not implemented yet.
 
   roles:
     - role: with_kernel
+      vars:
+        with_kernel_user: "mbrade"
 ```
 
 ## License

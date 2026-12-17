@@ -1,5 +1,11 @@
 # SPDX-License-Identifier: MIT
 ---
+- name: Ensure that with_kernel_user is provided
+  ansible.builtin.assert:
+    that: with_kernel_user | trim | length > 0
+    fail_msg: "with_kernel_user must be the login name of an existing user"
+    quiet: true
+
 - name: Install required packages
   ansible.builtin.apt:
     # update_cache: true

@@ -1,3 +1,6 @@
 # SPDX-License-Identifier: MIT
 ---
+# the user who gets the Oh My Posh prompt
+with_kernel_user: "{{ base_config_user_login | default('') }}"
+
 with_kernel_ohmyposh_themes_dir: "/usr/local/share/oh-my-posh/themes"
