@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+---
+argument_specs:
+  main:
+    short_description: Purge packages after asking for confirmation
+    description: Shows what purging the given packages would remove, asks for confirmation, and purges them.
+    options:
+      apt_purge_unwanted:
+        type: list
+        elements: str
+        required: true
+        description: "The packages to purge. Packages that nothing needs anymore are purged as well."
+
+      apt_purge_confirm:
+        type: bool
+        default: true
+        description: "Ask before purging packages. The packages are shown in any case."
+
+      apt_purge_restore_manual:
+        type: list
+        elements: str
+        default: []
+        description: >-
+          The packages to mark as manually installed again if the purge is declined.
+          Pass those that were marked as automatically installed earlier in the same run.

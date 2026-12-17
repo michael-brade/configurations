@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+---
+# Ask before purging packages. Without a terminal to answer on, the play stops instead of purging.
+apt_purge_confirm: true
+
+# Packages to mark as manual again if the purge is declined, i.e. those that were marked as auto earlier in this run
+apt_purge_restore_manual: []
+
+# This is mandatory, see meta/argument_specs.yml
+# apt_purge_unwanted:
+#   - nano

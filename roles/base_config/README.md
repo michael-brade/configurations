@@ -20,6 +20,13 @@ The tasks run in this order:
 
 The packages to install and to purge are listed in `vars/main.yml`.
 
+Manually installed packages that another package needs are marked as automatically installed, so APT can remove them
+when nothing needs them anymore. Packages that nothing else needs, and those in the `<role>_packages` variables of
+the roles in the play, stay marked as manual.
+
+Before it purges anything, the role shows the packages and asks, see [apt_purge](../apt_purge/README.md). Set
+`apt_purge_confirm: false` for unattended runs.
+
 ## Requirements
 
 - `ansible-core` 2.19 or newer and the `community.general` collection

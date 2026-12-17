@@ -11,6 +11,7 @@ or work with.
 | [with_kernel](roles/with_kernel/README.md)  | Machines that boot their own kernel: keyboard, notifications   |
 | [podman](roles/podman/README.md)            | Podman, rootful and rootless                                   |
 | [network](roles/network/README.md)          | Network tools (work in progress)                               |
+| [apt_purge](roles/apt_purge/README.md)      | Used by the other roles: ask before purging packages           |
 
 ## Requirements
 
