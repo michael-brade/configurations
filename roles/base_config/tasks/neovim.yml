@@ -34,7 +34,18 @@
         dest: /etc/xdg/nvim/init.vim
         mode: '0644'
 
+    - name: Count the missing Neovim plugins
+      ansible.builtin.command:
+        argv:
+          - nvim
+          - --headless
+          - +echo "missing_plugins=" . len(filter(values(g:plugs), "!isdirectory(v:val.dir)"))
+          - +qall
+      register: base_config_plug_status
+      changed_when: false
+      check_mode: false
+
     - name: Install Neovim plugins via vim-plug
       ansible.builtin.command: nvim --headless +PlugInstall +qall
-      register: base_config_plug_install_result
-      changed_when: "'Installing' in base_config_plug_install_result.stderr or 'Installing' in base_config_plug_install_result.stdout"
+      when: "'missing_plugins=0' not in base_config_plug_status.stderr"
+      changed_when: true

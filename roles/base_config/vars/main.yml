@@ -40,6 +40,7 @@ base_config_packages:
   - tig
   - etckeeper
   - neovim
+  - python3-pynvim   # for the Neovim plugins written in Python
   - htop
 
 base_config_packages_purge:
