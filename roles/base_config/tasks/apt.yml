@@ -26,6 +26,8 @@
 #     backrefs: true
 #   register: base_config_dpkg_excludes_changed
 
+
+# First of all, so that the purge below also removes the dependencies of the purged packages
 - name: Mark automatically installed packages as such
   block:
     - name: Find manual packages that are required by others
@@ -39,14 +41,18 @@
         executable: /bin/bash
       register: base_config_packages_to_auto
       changed_when: false
-      failed_when: base_config_packages_to_auto.stderr != ""
+      check_mode: false     # always run in normal mode, even when called with --check
+      failed_when: base_config_packages_to_auto.rc != 0 or base_config_packages_to_auto.stderr != ""
 
-    - name: Switch all found packages to auto
-      ansible.builtin.command: "apt-mark auto {{ base_config_packages_to_auto.stdout_lines | join(' ') }}"
-      when: base_config_packages_to_auto.stdout_lines | length > 0
-      register: base_config_apt_mark_result
-      # Idempotence: if at least one package was changed, this text is in stdout
-      changed_when: "'marked as auto installed' in base_config_apt_mark_result.stdout"
+    # for this to work, packages to be installed by a role have to be defined in variables with suffix "_packages"
+    - name: Switch all found packages to auto except for packages installed by a role
+      ansible.builtin.command: "apt-mark auto {{ base_config_unneeded_manual | join(' ') }}"
+      vars:
+        # Skip the <role>_packages lists of all roles in the play: the apt module marks those as manual again anyway.
+        base_config_keep_manual: "{{ query('ansible.builtin.vars', *query('ansible.builtin.varnames', '_packages$')) | flatten }}"
+        base_config_unneeded_manual: "{{ base_config_packages_to_auto.stdout_lines | difference(base_config_keep_manual) }}"
+      when: base_config_unneeded_manual | length > 0
+      changed_when: true
 
 - name: Install base packages
   ansible.builtin.apt:
@@ -54,9 +60,55 @@
     state: present
 
 - name: Purge unwanted packages
-  ansible.builtin.apt:
-    name: "{{ base_config_packages_purge }}"
-    state: absent
-    autoremove: true
-    autoclean: true
-    purge: true
+  block:
+    # stdout is only defined if there is something to purge
+    - name: Find all packages to purge
+      ansible.builtin.apt:
+        name: "{{ base_config_packages_purge }}"
+        state: absent
+        autoremove: true
+        purge: true
+      check_mode: true      # only simulate: always run in check mode
+      changed_when: false
+      register: base_config_purge_preview
+
+    - name: Show the packages to purge
+      ansible.builtin.debug:
+        msg: "{{ base_config_purge_preview.stdout | regex_findall('(?m)^(?:Purg|Remv) (\\S+)') | unique | sort }}"
+      when: base_config_purge_preview.stdout is defined
+
+    # pause asks only once for all hosts, so ask if any of them has something to purge
+    - name: Ask for confirmation
+      ansible.builtin.pause:
+        prompt: "Purge the packages listed above? (yes/no)"
+      run_once: true
+      register: base_config_purge_answer
+      when:
+        - base_config_purge_confirm | bool
+        - not ansible_check_mode
+        - ansible_play_batch | map('extract', hostvars, 'base_config_purge_preview') | selectattr('stdout', 'defined') | length > 0
+
+    - name: Stop if the purge was declined
+      when:
+        - base_config_purge_preview.stdout is defined
+        - base_config_purge_answer.user_input | default('yes') | trim | lower != 'yes'
+      block:
+        # otherwise the next "apt autoremove" could remove them
+        - name: Undo the auto marks of this run
+          ansible.builtin.command: "apt-mark manual {{ base_config_packages_to_auto.stdout_lines | join(' ') }}"
+          when: base_config_packages_to_auto.stdout_lines | length > 0
+          changed_when: true
+
+        - name: Stop
+          ansible.builtin.fail:
+            msg: >-
+              Nothing was purged. To keep a package permanently, add it to a <role>_packages list.
+              To purge without being asked, set base_config_purge_confirm to false.
+
+    - name: Purge the packages
+      ansible.builtin.apt:
+        name: "{{ base_config_packages_purge }}"
+        state: absent
+        autoremove: true
+        autoclean: true
+        purge: true
