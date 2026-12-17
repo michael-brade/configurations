@@ -30,6 +30,7 @@ base_config_packages:
   - locales
 
   - bash-completion
+  - bsdextrautils    # column, for git ls-large-files
   - less
   - source-highlight
   - ca-certificates

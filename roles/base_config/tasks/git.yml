@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: MIT
 ---
+- name: "Git: read the current system configuration"
+  community.general.git_config_info:
+    scope: system
+  register: base_config_git_current
+
 - name: Git configuration
   community.general.git_config:
     name: "{{ item.key }}"
@@ -108,6 +113,10 @@
 
     # committer-date-is-author-date = git rebase --committer-date-is-author-date "$1"
     # author-date-is-committer-date = git rebase --ignore-date "$1"
+  loop_control:
+    label: "{{ item.key }}"
+  # git_config always reports a change for multi-line values, so skip everything that is already set
+  when: base_config_git_current.config_values[item.key] | default([]) != [item.value]
 
 # - name: "Git: use kdiff3 if available"
 #   community.general.git_config:
@@ -119,15 +128,7 @@
 #     - { key: 'merge.tool', value: 'kdiff3' }
 #   when: ansible_env.DISPLAY is defined or ansible_env.XDG_CURRENT_DESKTOP is defined
 
-- name: "Git: ensure LFS"
-  block:
-    - name: "Git: check if LFS needs enabling"
-      ansible.builtin.command: git lfs install --system --check
-      register: base_config_git_lfs_status
-      changed_when: false
-      failed_when: false
-
-    - name: "Git: activate LFS globally"
-      ansible.builtin.command: git lfs install --system
-      changed_when: true
-      when: base_config_git_lfs_status.rc != 0
+- name: "Git: activate LFS globally"
+  ansible.builtin.command: git lfs install --system
+  changed_when: true
+  when: "'filter.lfs.process' not in base_config_git_current.config_values"
