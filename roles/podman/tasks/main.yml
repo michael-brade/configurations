@@ -13,12 +13,12 @@
     state: present
 
 - name: Purge unwanted packages
-  ansible.builtin.apt:
-    name: "{{ podman_packages_purge }}"
-    state: absent
-    autoremove: true
-    autoclean: true
-    purge: true
+  ansible.builtin.import_role:
+    name: apt_purge
+  vars:
+    apt_purge_unwanted: "{{ podman_packages_purge }}"
+    # what base_config marked as auto, if it is part of the play
+    apt_purge_restore_manual: "{{ base_config_packages_to_auto.stdout_lines | default([]) }}"
 
 - name: "Podman rootless - {{ 'disabled' if podman_rootful_only else 'enabled' }}"
   ansible.builtin.apt:
