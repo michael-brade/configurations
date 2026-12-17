@@ -91,7 +91,6 @@ class StrategyModule(LinearStrategy):
                 "become": True,
                 "register": "_etck",
                 "changed_when": trust_as_template("'__etckeeper_committed__' in _etck.stdout"),
-                "check_mode": False,
                 "tags": ["always"],
             })
             t._parent = orig_task._parent   # so variable scoping resolves
