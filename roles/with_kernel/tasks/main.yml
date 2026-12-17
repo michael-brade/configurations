@@ -90,6 +90,7 @@
         owner: root
         group: root
         mode: '0755'
+      notify: Restart system-notifier
 
     - name: Error Notification Service - create systemd unit file
       ansible.builtin.copy:
@@ -98,7 +99,7 @@
         owner: root
         group: root
         mode: '0644'
-      notify: Reload systemd daemon
+      notify: Restart system-notifier
 
     - name: Error Notification Service - enable and start service
       ansible.builtin.systemd_service:

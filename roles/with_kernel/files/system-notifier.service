@@ -1,6 +1,5 @@
 [Unit]
 Description=System-wide Error Notification Service
-After=graphical.target
 
 [Service]
 Type=simple
