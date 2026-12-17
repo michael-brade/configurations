@@ -12,14 +12,12 @@ By default, the role also sets up rootless Podman: subordinate uid and gid range
 
 ## Variables
 
-| Variable              | Default | Description                                                             |
-| --------------------- | ------- | ----------------------------------------------------------------------- |
-| `podman_rootful_only` | `false` | Skip the rootless setup and remove the packages only rootless mode needs |
+| Variable               | Default                  | Description                                                              |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------ |
+| `podman_rootful_only`  | `false`                  | Undo the rootless setup and remove the packages only rootless mode needs |
+| `podman_rootless_user` | `base_config_user_login` | Existing user who runs rootless containers                               |
 
-## Known limitation
-
-The rootless setup applies to the user the facts were gathered for. With `become: true` on the play, that is
-root and not the login user.
+`podman_rootless_user` is mandatory unless `podman_rootful_only` is `true`.
 
 ## Example
 

@@ -3,3 +3,6 @@
 # defaults file for podman role
 
 podman_rootful_only: false
+
+# the user who runs rootless containers
+podman_rootless_user: "{{ base_config_user_login | default('') }}"

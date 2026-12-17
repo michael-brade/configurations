@@ -1,5 +1,11 @@
 # SPDX-License-Identifier: MIT
 ---
+- name: Ensure that podman_rootless_user is provided
+  ansible.builtin.assert:
+    that: podman_rootless_user | trim | length > 0
+    fail_msg: "podman_rootless_user must be the login name of an existing user"
+    quiet: true
+  when: not podman_rootful_only
 
 - name: Install podman packages
   ansible.builtin.apt:
@@ -20,25 +26,36 @@
     state: "{{ 'absent' if podman_rootful_only else 'present' }}"
     purge: true
 
+# with podman_rootful_only, this removes the rootless configuration again
 - name: Podman rootless configuration
-  when: not podman_rootful_only
+  when: podman_rootless_user | length > 0
   block:
     - name: SubUID range for rootless user
       ansible.builtin.lineinfile:
         path: /etc/subuid
-        regexp: "^{{ ansible_user_id }}:"
-        line: "{{ ansible_user_id }}:100000:200000"
+        regexp: "^{{ podman_rootless_user }}:"
+        line: "{{ podman_rootless_user }}:100000:200000"
         state: "{{ 'absent' if podman_rootful_only else 'present' }}"
 
     - name: SubGID range for rootless user
       ansible.builtin.lineinfile:
         path: /etc/subgid
-        regexp: "^{{ ansible_user_id }}:"
-        line: "{{ ansible_user_id }}:100000:200000"
+        regexp: "^{{ podman_rootless_user }}:"
+        line: "{{ podman_rootless_user }}:100000:200000"
         state: "{{ 'absent' if podman_rootful_only else 'present' }}"
+
+    - name: Create the directory for systemd-linger
+      ansible.builtin.file:
+        path: /var/lib/systemd/linger
+        state: directory
+        mode: "0755"
+      when: not podman_rootful_only
 
     - name: Systemd-linger for rootless user
       ansible.builtin.file:
-        path: "/var/lib/systemd/linger/{{ ansible_user_id }}"
+        path: "/var/lib/systemd/linger/{{ podman_rootless_user }}"
         state: "{{ 'absent' if podman_rootful_only else 'touch' }}"
         mode: "0644"
+        # don't update the timestamps on every run
+        access_time: preserve
+        modification_time: preserve

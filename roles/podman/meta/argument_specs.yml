@@ -9,3 +9,9 @@ argument_specs:
         type: bool
         default: false
         description: "Skip the rootless setup and remove the packages that only rootless Podman needs."
+
+      podman_rootless_user:
+        type: str
+        description: >-
+          The existing user who runs rootless containers. Required unless podman_rootful_only is true.
+          Defaults to base_config_user_login.
