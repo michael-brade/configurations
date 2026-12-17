@@ -18,7 +18,10 @@ call plug#begin('/usr/local/share/nvim/site/plugged')
   Plug 'editorconfig/editorconfig-vim'
 
   " autocomplete
-  Plug 'Valloric/YouCompleteMe', { 'do': './install.py --clang-completer' }
+  " YouCompleteMe has to be compiled, so only use it where that is possible
+  if executable('cmake') && executable('g++')
+    Plug 'Valloric/YouCompleteMe', { 'do': './install.py --clang-completer' }
+  endif
   "Plug 'rdnetto/YCM-Generator', { 'branch': 'stable' }
   "Plug 'SirVer/ultisnips', { 'on': [] }
   "Plug 'nvie/vim-flake8'
@@ -56,7 +59,6 @@ call plug#begin('/usr/local/share/nvim/site/plugged')
 
   " typescript
   Plug 'HerringtonDarkholme/yats.vim'
-  Plug 'mhartington/nvim-typescript', {'do': './install.sh'}
   " for async completion
   Plug 'Shougo/deoplete.nvim'
   " for Denite features
@@ -93,6 +95,7 @@ call plug#end()
 
 filetype plugin indent on
 
+autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 
 " Spaces & Tabs {{{
 set tabstop=4       " number of visual spaces per TAB
@@ -144,6 +147,9 @@ if has("autocmd")
 
   " detect .md as markdown instead of modula-2
   autocmd BufNewFile,BufReadPost *.md set filetype=markdown
+
+  " remove trailing whitespace on save, except where it has a meaning
+  autocmd BufWritePre * if index(['diff', 'gitsendemail', 'mail', 'markdown'], &filetype) < 0 | %s/\s\+$//e | endif
 endif
 
 
@@ -219,7 +225,7 @@ set history=50       " keep 50 lines of command line history
 "  source /etc/vim/vimrc.local
 "endif
 
-" Navigation durch die Puffer
+" Navigate through the buffers
 map , :bn<CR>
 map ; :bprev<CR>
 
