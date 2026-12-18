@@ -1,0 +1,28 @@
+---
+# Purpose: assert that the instance really ended up in the expected state.
+# Molecule calls this playbook with `molecule verify`.
+- name: Verify
+  hosts: instance
+  gather_facts: false # Quicker, if you do not need facts
+  tasks:
+    - name: Assert something
+      ansible.builtin.assert:
+        that: true
+
+- name: Verify the Bash configuration
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Read /etc/bash.bashrc
+      ansible.builtin.command: cat /etc/bash.bashrc
+      register: bashrc_content
+      changed_when: false # reading does not change the system
+
+    - name: Check that the custom aliases exist in the file
+      ansible.builtin.assert:
+        that:
+          - "'alias lsd=' in bashrc_content.stdout"
+          - "'shopt -s checkwinsize' in bashrc_content.stdout"
+        fail_msg: "The Bash configuration was not written to the file correctly!"
+        success_msg: "All expected entries were found in the file."
