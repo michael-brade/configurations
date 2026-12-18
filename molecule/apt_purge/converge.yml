@@ -1,0 +1,14 @@
+---
+# Purpose: run the code under test. The idempotence step runs this again and fails if anything changes.
+- name: Converge
+  hosts: all
+  gather_facts: true
+
+  vars:
+    apt_purge_confirm: false  # nobody is there to answer
+
+  tasks:
+    - name: Mark, install, and purge the packages of base_config
+      ansible.builtin.import_role:
+        name: base_config
+        tasks_from: apt

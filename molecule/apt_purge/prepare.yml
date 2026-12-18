@@ -1,0 +1,16 @@
+---
+# Purpose: bring the instances into the state that the test starts from.
+- name: Prepare
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Update package cache and install python
+      ansible.builtin.raw: bash -c "apt-get update && apt-get install -y python3 python3-apt"
+      changed_when: true
+
+    - name: Install packages manually that the role has to deal with
+      ansible.builtin.apt:
+        name: "{{ test_install_manually }}"
+        install_recommends: false
+      when: test_install_manually is defined

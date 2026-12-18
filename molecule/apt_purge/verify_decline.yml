@@ -1,0 +1,25 @@
+---
+# Purpose: check that the runs in side_effect.yml left the packages and their marks alone.
+- name: Verify that nothing was purged
+  hosts: apt-purge-vim
+  gather_facts: false
+
+  tasks:
+    - name: List the installed packages
+      ansible.builtin.package_facts:
+
+    - name: List the packages marked as manually installed
+      ansible.builtin.command: apt-mark showmanual
+      register: test_manual
+      changed_when: false
+
+    - name: Check that everything is as before
+      ansible.builtin.assert:
+        that:
+          - "'vim' in ansible_facts['packages']"
+          - "'vim-runtime' in ansible_facts['packages']"
+          # it was manual before, so it must be manual again
+          - "'vim-runtime' in test_manual.stdout_lines"
+          # it was only installed as a dependency, so it must not become manual
+          - "'vim-common' in ansible_facts['packages']"
+          - "'vim-common' not in test_manual.stdout_lines"

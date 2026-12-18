@@ -1,0 +1,46 @@
+---
+# Purpose: run converge.yml in ways that must not purge anything. verify_decline.yml checks the result.
+#
+# This starts a separate ansible-playbook for two reasons: the run has to fail, and it must not have a terminal.
+# Molecule passes its own terminal on, so the question would otherwise wait for an answer.
+- name: Run the role without purging
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    test_converge:
+      - ansible-playbook
+      - "--inventory={{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/inventory/"
+      - "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/converge.yml"
+
+  environment:
+    ANSIBLE_FORCE_COLOR: "false"  # color codes would get in the way of the search below
+
+  tasks:
+    - name: Do a dry run
+      ansible.builtin.command:
+        argv: "{{ test_converge + ['--check'] }}"
+      changed_when: false
+
+    # twice, because declining must not change what the next run shows
+    - name: Let the role ask, without a terminal to answer on
+      ansible.builtin.command:
+        argv: "{{ test_converge + ['--extra-vars=apt_purge_confirm=true'] }}"
+      loop: [first run, second run]
+      register: test_declined
+      changed_when: true
+      failed_when: test_declined.rc != 2  # 2: a task failed on at least one host
+
+    - name: Check that both runs showed the packages and stopped only where there was something to purge
+      ansible.builtin.assert:
+        that:
+          - item.stdout is search('"vim-runtime"')
+          - item.stderr is search('Nothing was purged')
+          - item.stdout is search('apt-purge-vim .* failed=1 ')
+          - item.stdout is search('apt-purge-nothing .* failed=0 ')
+        fail_msg: "{{ item.stdout }}\n{{ item.stderr }}"
+        quiet: true
+      loop: "{{ test_declined.results }}"
+      loop_control:
+        label: "{{ item.item }}"

@@ -1,0 +1,30 @@
+---
+# Tests the apt_purge role together with the package marking of base_config, see ../README.md
+
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+
+ansible:
+  executor:
+    backend: ansible-playbook
+    args:
+      ansible_playbook:
+        - --inventory=${MOLECULE_SCENARIO_DIRECTORY}/inventory/
+  playbooks:
+    create: ../default/create.yml
+    destroy: ../default/destroy.yml
+
+scenario:
+  test_sequence:
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - side_effect
+    - verify verify_decline.yml
+    - converge
+    - idempotence
+    - verify
+    - destroy
