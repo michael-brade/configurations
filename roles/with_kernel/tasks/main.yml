@@ -47,7 +47,7 @@
   block:
     - name: Map system architecture to Oh My Posh binary names
       ansible.builtin.set_fact:
-        with_kernel_omp_arch: >
+        with_kernel_omp_arch: >-
           {{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else
              'arm64' if ansible_facts['architecture'] == 'aarch64' else
              'arm' }}
@@ -77,13 +77,20 @@
         group: root
         mode: '0644'
 
+    - name: Look up the home directory and group of the user
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ with_kernel_user }}"
+
     - name: Inject TTY-safe Oh My Posh initialization into user's bashrc
       ansible.builtin.lineinfile:
-        path: "{{ ansible_facts['user_dir'] }}/.bashrc"
-        line: '[ -n "$PS1" ] && [ "$TERM" != "linux" ] && eval "$(oh-my-posh init bash --config /usr/local/share/oh-my-posh/themes/clean-tips.omp.json)"'
+        path: "{{ ansible_facts['getent_passwd'][with_kernel_user][4] }}/.bashrc"
+        regexp: 'oh-my-posh init bash'
+        line: '[ -n "$PS1" ] && [ "$TERM" != "linux" ] && eval "$(oh-my-posh init bash --config {{ with_kernel_ohmyposh_themes_dir }}/clean-tips.omp.json)"'
         state: present
-        owner: "{{ ansible_facts['user_id'] }}"
-        group: "{{ ansible_facts['user_id'] }}"
+        create: true
+        owner: "{{ with_kernel_user }}"
+        group: "{{ ansible_facts['getent_passwd'][with_kernel_user][2] }}"
         mode: '0644'
 
 
@@ -112,3 +119,8 @@
         name: system-notifier.service
         state: started
         enabled: true
+
+# - name: DO NOT query DNS for every sudo call!
+#   +Defaults       !fqdn
+#   +Defaults       env_keep+=SSH_AUTH_SOCK
+#   +Defaults       insults
