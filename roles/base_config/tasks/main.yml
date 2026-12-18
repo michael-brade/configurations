@@ -9,10 +9,10 @@
     fail_msg: "{{ item }} must be a non-empty string"
     quiet: true
   loop:
-    - base_config_user_login  # The Unix login name for the account
-    - base_config_user_pw     # The password hash for the user account
-    - base_config_user_name   # The full name of the user
-    - base_config_user_email  # The email address associated with the user account
+    - base_config_user_login
+    - base_config_user_pw
+    - base_config_user_name
+    - base_config_user_email
 
 
 - name: Configure APT and install the base packages

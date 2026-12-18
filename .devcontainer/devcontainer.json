@@ -101,6 +101,13 @@
             "source": "${localEnv:XDG_RUNTIME_DIR}/libvirt/",
             "target": "/run/libvirt-session/",
             "type": "bind"
+        },
+
+        // mount host's local default SSH key for the libvirt scenario
+        {
+            "source": "${localEnv:HOME}/.ssh/id_ed25519.pub",
+            "target": "/home/developer/.ssh/id_ed25519.pub",
+            "type": "bind,readonly"
         }
     ]
 }
